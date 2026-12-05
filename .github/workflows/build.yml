@@ -1,0 +1,32 @@
+name: APK Olustur
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip varsa ac
+        run: |
+          if [ -f EvdeFit.zip ] && [ ! -f settings.gradle ]; then unzip -o EvdeFit.zip -d zip && cp -r zip/EvdeFit/. . ; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle assembleRelease --no-daemon --stacktrace
+      - run: cp app/build/outputs/apk/release/app-release.apk EvdeFit.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EvdeFit-apk
+          path: EvdeFit.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Evde Fit v${{ github.run_number }}
+          files: EvdeFit.apk
